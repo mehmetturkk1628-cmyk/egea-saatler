@@ -1,0 +1,8 @@
+{
+  "name": "Egea Saat",
+  "short_name": "Egea Saat",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#000000"
+}
