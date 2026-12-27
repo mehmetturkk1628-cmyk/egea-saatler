@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Saat • 100 Tema</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #050608;
+  --panel: #0c0f14;
+  --line: #232832;
+  --accent: #f59e0b;
+  --accent-dim: #b45309;
+  --sec: #fb7185;
+  --text: #f3f4f6;
+  --muted: #9ca3af;
+}
+html, body {
+  position: fixed; inset: 0; width: 100%; height: 100%; overflow: hidden;
+  background: var(--bg); color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+body { display: flex; flex-direction: column; padding: 6px 8px; }
+.top-trigger { position: fixed; top: 0; left: 0; right: 0; height: 24px; z-index: 30; }
+.bar-wrap {
+  position: fixed; top: 6px; left: 8px; right: 8px; z-index: 40;
+  background: rgba(12, 15, 20, 0.96); border: 1px solid var(--line); border-radius: 14px;
+  padding: 6px 8px; display: none; flex-direction: column; gap: 6px;
+}
+.bar-wrap.open { display: flex; }
+.mode-row { display: flex; gap: 6px; align-items: center; }
+.mode-btn {
+  background: var(--panel); color: var(--text); border: 1px solid var(--line);
+  border-radius: 999px; padding: 4px 12px; font-size: 12px; font-weight: 700; cursor: pointer;
+}
+.mode-btn.active { background: var(--accent); color: #06080c; border-color: var(--accent); }
+.tabs-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.tabs { display: flex; gap: 4px; width: max-content; }
+.tab {
+  background: var(--panel); color: var(--muted); border: 1px solid var(--line);
+  border-radius: 999px; padding: 4px 9px; font-size: 11px; font-weight: 700; cursor: pointer;
+}
+.tab.active { background: var(--accent); color: #06080c; border-color: var(--accent); }
+
+.card {
+  width: 100%; height: 100%; min-height: 0; background: var(--panel);
+  border: 1px solid var(--line); border-radius: 20px; padding: 10px 14px;
+  display: flex; flex-direction: column; justify-content: space-between;
+  overflow: hidden; cursor: pointer; user-select: none;
+}
+.top-clock {
+  flex: 1; min-height: 0; width: 100%; display: flex; align-items: center;
+  justify-content: center; container-type: size; overflow: hidden; padding-bottom: 8px;
+}
+.dig-box, .ana-box { display: none; width: 100%; height: 100%; align-items: center; justify-content: center; }
+.dig-box.active, .ana-box.active { display: flex; }
+.dig-main {
+  font-size: clamp(46px, min(22cqi, 58cqb), 280px); font-weight: 800; color: var(--accent);
+  font-variant-numeric: tabular-nums; line-height: 1; white-space: nowrap;
+}
+.dig-main.stacked { display: flex; flex-direction: column; font-size: clamp(44px, min(28cqi, 40cqb), 190px); line-height: 0.92; }
+.dig-main.mono { font-family: "Courier New", Courier, monospace; }
+.dig-main.outline { color: transparent; -webkit-text-stroke: 2.5px var(--accent); }
+.dig-main.italic { font-style: italic; }
+.dig-main.wide { letter-spacing: 5px; }
+.dig-sec { font-size: 0.36em; color: var(--accent-dim); margin-left: 8px; }
+
+.dial {
+  position: relative; width: min(86cqi, 86cqb, 520px); height: min(86cqi, 86cqb, 520px);
+  aspect-ratio: 1 / 1; border-radius: 50%; background: #090c11; border: 3.5px solid var(--accent);
+}
+.dial.square { border-radius: 34px; }
+.dial.squircle { border-radius: 36%; }
+.dial.octagon { border-radius: 0; clip-path: polygon(30% 0%, 70% 0%, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0% 70%, 0% 30%); }
+.tick { position: absolute; left: 50%; top: 50%; width: 2px; height: 8px; background: var(--muted); opacity: 0.35; transform-origin: center center; }
+.tick.major { width: 3.5px; height: 15px; opacity: 0.95; background: var(--accent); }
+.num { position: absolute; font-size: clamp(11px, 2.2vw, 20px); font-weight: 700; color: var(--text); transform: translate(-50%, -50%); }
+.num.major { color: var(--accent); }
+.num.roman { font-size: clamp(10px, 2vw, 18px); }
+.hand { position: absolute; left: 50%; bottom: 50%; transform-origin: 50% 100%; border-radius: 999px; }
+.hr { width: 8px; height: 24%; margin-left: -4px; background: var(--accent); z-index: 3; }
+.mn { width: 5px; height: 34%; margin-left: -2.5px; background: #ffffff; z-index: 4; }
+.sc { width: 2.5px; height: 40%; margin-left: -1.25px; background: var(--sec); z-index: 5; }
+.cap { position: absolute; left: 50%; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--accent); border: 2px solid var(--bg); z-index: 6; }
+
+.bottom-bar {
+  width: 100%; display: flex; flex-wrap: nowrap; align-items: center; justify-content: center;
+  flex-shrink: 0; border-top: 1px solid var(--line); padding-top: 8px; overflow: hidden;
+}
+.meta-item { display: flex; align-items: baseline; padding: 0 clamp(8px, 2vw, 22px); }
+.meta-item + .meta-item { border-left: 1px solid var(--line); }
+.date { font-size: clamp(15px, 3vw, 36px); font-weight: 700; white-space: nowrap; }
+.weekday { font-size: clamp(16px, 3.3vw, 40px); font-weight: 800; color: var(--accent); white-space: nowrap; }
+.weather { font-size: clamp(14px, 2.8vw, 34px); font-weight: 700; color: var(--muted); white-space: nowrap; }
+
+/* Yarım ekran modu */
+body.half-mode { padding: 3px 4px; }
+body.half-mode .card { border-radius: 12px; padding: 6px 8px; }
+body.half-mode .dial { width: min(92cqi, 92cqb, 260px); height: min(92cqi, 92cqb, 260px); border-width: 2.5px; }
+body.half-mode .dig-main { font-size: clamp(32px, min(20cqi, 52cqb), 120px); }
+body.half-mode .date, body.half-mode .weekday, body.half-mode .weather { font-size: clamp(12px, 2.6vw, 20px); }
+</style>
+</head>
+<body>
+  <div class="top-trigger" id="topTrigger"></div>
+  <div class="bar-wrap" id="barWrap">
+    <div class="mode-row">
+      <button class="mode-btn active" id="btnFull">Tam Ekran</button>
+      <button class="mode-btn" id="btnHalf">Yarım Ekran</button>
+    </div>
+    <div class="tabs-wrap"><div class="tabs" id="tabs"></div></div>
+  </div>
+  <div class="card" id="clockCard">
+    <div class="top-clock">
+      <div class="dig-box active" id="digBox"><div class="dig-main" id="digMain">00:00<span class="dig-sec">00</span></div></div>
+      <div class="ana-box" id="anaBox">
+        <div class="dial" id="dial">
+          <div class="hand hr" id="hr"></div>
+          <div class="hand mn" id="mn"></div>
+          <div class="hand sc" id="sc"></div>
+          <div class="cap"></div>
+        </div>
+      </div>
+    </div>
+    <div class="bottom-bar">
+      <div class="meta-item"><div class="date" id="dateTxt">27 Aralık 2026</div></div>
+      <div class="meta-item"><div class="weekday" id="weekdayTxt">Pazar</div></div>
+      <div class="meta-item"><div class="weather" id="weatherTxt">Zonguldak • 8°C</div></div>
+    </div>
+  </div>
+<script>
+const palettes = [
+  { bg:"#050608", panel:"#0c0f14", line:"#232832", accent:"#f59e0b", dim:"#b45309", sec:"#fb7185" },
+  { bg:"#050911", panel:"#0b1420", line:"#1d354d", accent:"#5ec8ff", dim:"#0284c7", sec:"#bae6fd" },
+  { bg:"#040907", panel:"#0a1510", line:"#183628", accent:"#10b981", dim:"#047857", sec:"#6ee7b7" },
+  { bg:"#080405", panel:"#140a0c", line:"#38151a", accent:"#ef4444", dim:"#b91c1c", sec:"#fca5a5" },
+  { bg:"#07080a", panel:"#101318", line:"#2a303a", accent:"#f8fafc", dim:"#94a3b8", sec:"#f59e0b" },
+  { bg:"#080704", panel:"#13100a", line:"#362c18", accent:"#eab308", dim:"#a16207", sec:"#fef08a" },
+  { bg:"#040a0b", panel:"#091619", line:"#153940", accent:"#2dd4bf", dim:"#0f766e", sec:"#99f6e4" },
+  { bg:"#07050c", panel:"#100b1a", line:"#2c1e47", accent:"#c084fc", dim:"#7e22ce", sec:"#e9d5ff" },
+  { bg:"#080504", panel:"#140d09", line:"#3b2214", accent:"#f97316", dim:"#c2410c", sec:"#fed7aa" },
+  { bg:"#060803", panel:"#0f1407", line:"#283512", accent:"#a3e635", dim:"#4d7c0f", sec:"#ecfccb" }
+];
+const digStyles = ["normal", "stacked", "mono", "outline", "italic", "wide"];
+const anaConfigs = [
+  { nums: "none", shape: "round" }, { nums: "all", shape: "round" },
+  { nums: "quad", shape: "round" }, { nums: "roman", shape: "round" },
+  { nums: "quad", shape: "square" }, { nums: "all", shape: "square" },
+  { nums: "quad", shape: "octagon" }, { nums: "roman", shape: "squircle" }
+];
+const faces = [];
+for (let i = 0; i < 50; i++) faces.push({ type: "dig", style: digStyles[i % digStyles.length], ...palettes[i % palettes.length] });
+for (let i = 0; i < 50; i++) faces.push({ type: "ana", ...anaConfigs[i % anaConfigs.length], ...palettes[(i + 3) % palettes.length] });
+const romans = ["XII","I","II","III","IV","V","VI","VII","VIII","IX","X","XI"];
+let currentIndex = 0;
+
+function setMode(half) {
+  document.body.classList.toggle("half-mode", half);
+  btnFull.classList.toggle("active", !half);
+  btnHalf.classList.toggle("active", half);
+  localStorage.setItem("egea_half_mode", half ? "1" : "0");
+  const f = faces[currentIndex];
+  if (f && f.type === "ana") buildDial(f.nums, f.shape);
+}
+btnFull.onclick = (e) => { e.stopPropagation(); setMode(false); barWrap.classList.remove("open"); };
+btnHalf.onclick = (e) => { e.stopPropagation(); setMode(true); barWrap.classList.remove("open"); };
+topTrigger.onclick = (e) => { e.stopPropagation(); barWrap.classList.toggle("open"); };
+
+faces.forEach((_, idx) => {
+  const b = document.createElement("button");
+  b.className = "tab" + (idx === 0 ? " active" : "");
+  b.textContent = idx + 1;
+  b.onclick = (e) => { e.stopPropagation(); selectFace(idx); barWrap.classList.remove("open"); };
+  tabs.appendChild(b);
+});
+clockCard.onclick = () => {
+  if (barWrap.classList.contains("open")) { barWrap.classList.remove("open"); return; }
+  selectFace(currentIndex + 1);
+};
+
+function buildDial(numsMode, shape) {
+  dial.className = "dial" + (shape !== "round" ? " " + shape : "");
+  dial.querySelectorAll(".tick, .num").forEach((e) => e.remove());
+  requestAnimationFrame(() => {
+    const rct = dial.getBoundingClientRect();
+    const size = Math.min(rct.width || 240, rct.height || 240);
+    for (let i = 0; i < 60; i++) {
+      const t = document.createElement("div");
+      const major = i % 5 === 0;
+      t.className = "tick" + (major ? " major" : "");
+      t.style.transform = `translate(-50%, -50%) rotate(${i * 6}deg) translateY(-${size / 2 - (major ? 12 : 8)}px)`;
+      dial.appendChild(t);
+    }
+    if (numsMode === "none") return;
+    const radDist = numsMode === "roman" ? size * 0.35 : size * 0.34;
+    for (let n = 1; n <= 12; n++) {
+      if (numsMode === "quad" && n % 3 !== 0) continue;
+      const el = document.createElement("div");
+      el.className = "num" + (n % 3 === 0 ? " major" : "") + (numsMode === "roman" ? " roman" : "");
+      el.textContent = numsMode === "roman" ? romans[n % 12] : n;
+      const rad = ((n * 30 - 90) * Math.PI) / 180;
+      el.style.left = `${size / 2 + Math.cos(rad) * radDist}px`;
+      el.style.top = `${size / 2 + Math.sin(rad) * radDist}px`;
+      dial.appendChild(el);
+    }
+  });
+}
+
+function selectFace(idx) {
+  currentIndex = (idx + faces.length) % faces.length;
+  const f = faces[currentIndex];
+  const root = document.documentElement.style;
+  ["bg","panel","line","accent","dim","sec"].forEach((k) => root.setProperty("--" + (k === "dim" ? "accent-dim" : k), f[k]));
+  document.querySelectorAll(".tab").forEach((b, i) => b.classList.toggle("active", i === currentIndex));
+  if (f.type === "dig") {
+    digBox.classList.add("active"); anaBox.classList.remove("active");
+    digMain.className = "dig-main" + (f.style !== "normal" ? " " + f.style : "");
+  } else {
+    digBox.classList.remove("active"); anaBox.classList.add("active");
+    buildDial(f.nums, f.shape);
+  }
+  updateClock();
+}
+
+const pad = (n) => String(n).padStart(2, "0");
+function updateClock() {
+  const now = new Date();
+  const hStr = pad(now.getHours()), mStr = pad(now.getMinutes()), sStr = pad(now.getSeconds());
+  const f = faces[currentIndex];
+  if (f.type === "dig") {
+    digMain.innerHTML = f.style === "stacked" ? `<span>${hStr}</span><span>${mStr}</span>` : `${hStr}:${mStr}<span class="dig-sec">${sStr}</span>`;
+  } else {
+    const s = now.getSeconds() + now.getMilliseconds() / 1000;
+    const m = now.getMinutes() + s / 60;
+    const h = (now.getHours() % 12) + m / 60;
+    sc.style.transform = `rotate(${s * 6}deg)`;
+    mn.style.transform = `rotate(${m * 6}deg)`;
+    hr.style.transform = `rotate(${h * 30}deg)`;
+  }
+  dateTxt.textContent = now.toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" });
+  weekdayTxt.textContent = now.toLocaleDateString("tr-TR", { weekday: "long" });
+}
+
+async function updateWeather() {
+  try {
+    const res = await fetch("https://api.open-meteo.com/v1/forecast?latitude=41.4564&longitude=31.7987&current=temperature_2m&timezone=Europe%2FIstanbul");
+    if (!res.ok) return;
+    const data = await res.json();
+    const temp = Math.round(data?.current?.temperature_2m);
+    if (Number.isFinite(temp)) weatherTxt.textContent = `Zonguldak • ${temp}°C`;
+  } catch (_) {}
+}
+
+setMode(localStorage.getItem("egea_half_mode") === "1");
+selectFace(0);
+updateWeather();
+setInterval(updateClock, 50);
+setInterval(updateWeather, 15 * 60 * 1000);
+window.addEventListener("resize", () => {
+  const f = faces[currentIndex];
+  if (f && f.type === "ana") buildDial(f.nums, f.shape);
+});
+</script>
+</body>
+</html>
